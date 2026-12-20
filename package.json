@@ -1,0 +1,16 @@
+{
+  "name": "vacation-stay-finder",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Search VRBO, Airbnb, Booking.com, Expedia, Hotels.com, Google Hotels, Marriott, Hilton and Hyatt at once, with a shared shortlist your group can vote on.",
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev"
+  },
+  "dependencies": {
+    "@upstash/redis": "^1.34.0"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

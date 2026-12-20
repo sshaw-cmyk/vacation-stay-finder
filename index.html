@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vacation stay finder</title>
+<meta name="description" content="Plan a vacation stay: search VRBO, Airbnb, Booking.com, Expedia, Hotels.com, Google Hotels, Marriott, Hilton and Hyatt at once, and vote on a shared shortlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff8ec,#12112b);--card:light-dark(#ffffff,#1d1b42);--ink:light-dark(#1a1838,#f6f3ff);--soft:light-dark(#5b5878,#b9b4d9);
+--blue:#2f3cff;--pink:#ff3d8b;--sun:#ffc928;--teal:#00b8a9;--line:light-dark(#ece4d4,#322f63);--field:light-dark(#fff,#151339)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+header{background:var(--blue);color:#fff;position:relative;overflow:hidden}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:20px;align-items:center;padding-block:28px 0}
+header h1{font-size:clamp(34px,5vw,52px);font-weight:700}
+header p{font-size:17px;max-width:34em;margin:12px 0 24px;color:#e4e6ff}
+header svg{width:100%;height:auto;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:28px}
+.chips span{background:#ffffff22;border-radius:99px;padding:4px 12px;font-weight:700;font-size:14px}
+main .wrap{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:28px;padding-block:28px}
+.panel{background:var(--card);border-radius:22px;padding:22px;box-shadow:0 6px 0 var(--line)}
+.panel h2{font-size:26px;margin-bottom:14px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+legend i{width:26px;height:26px;border-radius:50%;display:inline-grid;place-items:center;font-style:normal;color:#fff;font-size:14px}
+label{display:block;font-weight:700;font-size:14px;color:var(--soft)}
+input,select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--field);border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:4px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;align-items:end}
+.row+.row,label+label,.row+label{margin-top:10px}
+.checks{display:grid;gap:4px;margin-top:12px}.checks label+label{margin-top:0}
+.check{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
+.check input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--pink);flex:none}
+.site .skip{font-size:13px;font-weight:800;background:#ffffff2e;border-radius:10px;padding:4px 8px;align-self:flex-start}
+.hint{font-size:13px;color:var(--soft);margin:6px 0 0}
+button{font:inherit;font-weight:800;border:0;border-radius:14px;min-height:44px;padding:10px 16px;cursor:pointer}
+.go{background:var(--pink);color:#fff}
+.ghost{background:transparent;border:2px solid var(--line);color:var(--ink)}
+.summary{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.summary div{background:var(--sun);color:#1a1838;border-radius:16px;padding:10px 16px;flex:1 1 140px}
+.summary b{display:block;font-family:Fredoka,sans-serif;font-size:26px;line-height:1.1}
+.summary small{font-weight:700;font-size:13px}
+.sites{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.site{border-radius:18px;padding:16px;color:#fff;display:flex;flex-direction:column;gap:6px;text-decoration:none;transition:transform .15s}
+.site:hover{transform:translateY(-3px)}
+.site h3{font-size:22px}
+.site .k{font-size:13px;font-weight:800;opacity:.9}
+.site p{margin:0;font-size:14px;opacity:.95}
+.site .open{margin-top:auto;align-self:flex-start;background:#fff;color:#1a1838;border-radius:99px;padding:6px 14px;font-weight:800;font-size:14px}
+.site.off{pointer-events:none;filter:grayscale(1);opacity:.45}
+.group-h{font-family:Fredoka,sans-serif;font-weight:600;font-size:18px;margin:22px 0 10px}
+.group-h:first-of-type{margin-top:0}
+.note{font-size:14px;color:var(--soft);margin:14px 0 0}
+.banner{display:none;background:var(--teal);color:#fff;border-radius:16px;padding:12px 16px;margin-bottom:16px;align-items:center;gap:12px;flex-wrap:wrap}
+.banner.show{display:flex}.banner span{flex:1 1 200px;font-weight:700}
+.banner button{background:#fff;color:#0b3d39}
+#list-sec{background:var(--pink);color:#fff;padding-block:36px 48px}
+#list-sec h2{font-size:clamp(30px,4vw,42px)}
+#list-sec .lead{color:#ffe3ef;margin:8px 0 20px;max-width:46em}
+.cols{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
+#list-sec .panel{color:var(--ink)}
+#list-sec .panel h2{font-size:26px}
+.items{display:grid;gap:14px}
+.item{background:var(--card);color:var(--ink);border-radius:18px;padding:16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:start}
+.vote{background:var(--sun);color:#1a1838;width:64px;border-radius:14px;display:grid;place-items:center;padding:8px 0;line-height:1.1}
+.vote b{font-family:Fredoka,sans-serif;font-size:24px}
+.vote small{font-size:12px;font-weight:800}
+.vote.on{background:var(--blue);color:#fff}
+.item h3{font-size:20px;overflow-wrap:anywhere}
+.item h3 a{text-decoration:none}.item h3 a:hover{text-decoration:underline}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.meta span{font-size:13px;font-weight:800;border-radius:99px;padding:2px 10px;background:light-dark(#f1eef9,#2a2760)}
+.meta .ok{background:#c9f5ea;color:#06564c}.meta .no{background:#ffd9e6;color:#8a0b3c}
+.item p{margin:4px 0 0;font-size:14px;color:var(--soft)}
+.del{background:transparent;color:var(--soft);min-height:44px;min-width:44px;padding:6px;font-size:20px}
+.empty{background:#ffffff26;border:2px dashed #ffffff88;border-radius:18px;padding:28px;text-align:center;font-weight:700}
+#status{font-size:14px;color:#ffe3ef;margin-top:12px;min-height:1.4em}
+footer{padding:20px;text-align:center;font-size:13px;color:var(--soft)}
+@media(max-width:860px){header .wrap,main .wrap,.cols{grid-template-columns:minmax(0,1fr)}header svg{max-height:200px}}
+@media(prefers-reduced-motion:reduce){.site{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div>
+      <h1>Find our vacation stay</h1>
+      <p>Tell it where, when and what you need once. Every booking site opens with your search already filled in, and the group shortlist keeps everyone's finds in one place to vote on.</p>
+      <div class="chips"><span>VRBO</span><span>Airbnb</span><span>Booking.com</span><span>Expedia</span><span>Hotels.com</span><span>Google Hotels</span><span>Marriott</span><span>Hilton</span><span>Hyatt</span></div>
+    </div>
+    <svg viewBox="0 0 520 230" aria-hidden="true">
+      <circle cx="430" cy="70" r="44" fill="#ffc928"/>
+      <g stroke="#ffc928" stroke-width="6" stroke-linecap="round"><path d="M430 6v10M430 124v10M366 70h10M484 70h10M385 25l7 7M468 108l7 7M475 25l-7 7M392 108l-7 7"/></g>
+      <rect x="60" y="50" width="96" height="150" rx="8" fill="#ff3d8b"/>
+      <g fill="#ffe3ef"><rect x="76" y="66" width="22" height="18" rx="3"/><rect x="118" y="66" width="22" height="18" rx="3"/><rect x="76" y="98" width="22" height="18" rx="3"/><rect x="118" y="98" width="22" height="18" rx="3"/><rect x="76" y="130" width="22" height="18" rx="3"/><rect x="118" y="130" width="22" height="18" rx="3"/></g>
+      <rect x="94" y="166" width="28" height="34" rx="4" fill="#1a1838"/>
+      <text x="108" y="44" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="16" fill="#fff">HOTEL</text>
+      <path d="M200 128l70-56 70 56z" fill="#ffc928"/>
+      <rect x="214" y="126" width="112" height="74" fill="#00b8a9"/>
+      <rect x="258" y="156" width="24" height="44" rx="3" fill="#1a1838"/>
+      <rect x="228" y="140" width="20" height="18" rx="3" fill="#e9fffb"/><rect x="292" y="140" width="20" height="18" rx="3" fill="#e9fffb"/>
+      <path d="M400 200c0-40 6-70 18-96" stroke="#7a4a1f" stroke-width="8" fill="none" stroke-linecap="round"/>
+      <g fill="#00b8a9"><path d="M418 104c-20-14-44-12-56 2 18-6 36-2 56-2z"/><path d="M418 104c14-20 38-24 54-14-18 2-36 6-54 14z"/><path d="M418 104c-4-22 8-42 26-48-10 14-18 30-26 48z"/></g>
+      <path d="M0 206c40-14 80-14 120 0s80 14 120 0 80-14 120 0 80 14 120 0 80-14 40 0v24H0z" fill="#fff8ec" opacity=".95"/>
+      <path d="M0 214c40-10 80-10 120 0s80 10 120 0 80-10 120 0 80 10 120 0 40-6 40-6v22H0z" fill="#ffc928" opacity=".6"/>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <div class="wrap">
+    <form class="panel" id="trip" autocomplete="off">
+      <h2>Your trip</h2>
+      <fieldset>
+        <legend><i style="background:var(--blue)">1</i>Where</legend>
+        <label for="dest">Destination (city or area)
+          <input id="dest" name="dest" placeholder="e.g. Orlando, FL"></label>
+        <label for="near">Stay near this spot
+          <input id="near" name="near" placeholder="e.g. Walt Disney World"></label>
+        <div class="row">
+          <label for="radius">Within (miles)
+            <input id="radius" name="radius" type="number" min="0" step="1" inputmode="numeric" placeholder="5"></label>
+        </div>
+        <p class="hint">Sites search around the spot you name. Use the "See the area" link to check distances on a map.</p>
+      </fieldset>
+      <fieldset>
+        <legend><i style="background:var(--pink)">2</i>When &amp; who</legend>
+        <div class="row">
+          <label for="checkin">Check in<input id="checkin" name="checkin" type="date"></label>
+          <label for="checkout">Check out<input id="checkout" name="checkout" type="date"></label>
+        </div>
+        <div class="row">
+          <label for="adults">Adults<input id="adults" name="adults" type="number" min="1" value="2" inputmode="numeric"></label>
+          <label for="kids">Kids<input id="kids" name="kids" type="number" min="0" value="0" inputmode="numeric"></label>
+          <label for="rooms">Hotel rooms<input id="rooms" name="rooms" type="number" min="1" value="1" inputmode="numeric"></label>
+        </div>
+        <label for="ages">Kids' ages<input id="ages" name="ages" placeholder="e.g. 8, 10" inputmode="numeric"></label>
+        <p class="hint">Sites use ages to price kids. Any age left blank counts as 10.</p>
+      </fieldset>
+      <fieldset>
+        <legend><i style="background:var(--teal)">3</i>Must-haves</legend>
+        <div class="row">
+          <label for="bedrooms">Bedrooms (min)<input id="bedrooms" name="bedrooms" type="number" min="0" placeholder="Any" inputmode="numeric"></label>
+          <label for="beds">Beds (min)<input id="beds" name="beds" type="number" min="0" placeholder="Any" inputmode="numeric"></label>
+          <label for="baths">Baths (min)<input id="baths" name="baths" type="number" min="0" step="0.5" placeholder="Any" inputmode="decimal"></label>
+        </div>
+        <div class="checks">
+          <label class="check" for="king"><input id="king" name="king" type="checkbox">At least one king bed</label>
+          <label class="check" for="pets"><input id="pets" name="pets" type="checkbox">Bringing pets (pets allowed)</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend><i style="background:#e0a400">4</i>Budget per night ($)</legend>
+        <div class="row">
+          <label for="pmin">From<input id="pmin" name="pmin" type="number" min="0" step="10" placeholder="0" inputmode="numeric"></label>
+          <label for="pmax">Up to<input id="pmax" name="pmax" type="number" min="0" step="10" placeholder="No limit" inputmode="numeric"></label>
+        </div>
+      </fieldset>
+      <div class="row">
+        <button type="button" class="ghost" id="reset">Clear</button>
+        <button type="button" class="go" id="share">Save as group trip</button>
+      </div>
+      <p class="hint" id="share-msg">Saving shares these details with everyone who opens this page.</p>
+    </form>
+
+    <section>
+      <div class="banner" id="banner"><span id="banner-txt"></span><button type="button" id="load-group">Use it</button></div>
+      <div class="summary" id="summary"></div>
+      <div id="sites"></div>
+      <p class="note">Each card opens that site in a new tab with your details filled in, and lists anything that site can't take from a link so you can set it there. On VRBO, Expedia and Hotels.com the date and traveler boxes at the top can show old values, but the results use your trip. Don't press their Search button, or the filters reset.</p>
+    </section>
+  </div>
+</main>
+
+<section id="list-sec">
+  <div class="wrap">
+    <h2>Group shortlist</h2>
+    <p class="lead">Found a place you like? Paste its link here. Everyone with this page's link sees the same list and can vote, and the top picks rise to the top.</p>
+    <div class="cols">
+      <form class="panel" id="add" autocomplete="off">
+        <h2>Add a place</h2>
+        <label for="me-name">Your name (shown on your picks and votes)<input id="me-name" placeholder="e.g. Aunt Lisa" maxlength="40"></label>
+        <label for="l-url">Listing link<input id="l-url" type="url" placeholder="https://www.vrbo.com/…" required></label>
+        <label for="l-name">Name<input id="l-name" placeholder="e.g. Lakeside 4BR with pool" required></label>
+        <div class="row">
+          <label for="l-price">$ per night<input id="l-price" type="number" min="0" inputmode="numeric"></label>
+          <label for="l-bedrooms">Bedrooms<input id="l-bedrooms" type="number" min="0" inputmode="numeric"></label>
+        </div>
+        <div class="row">
+          <label for="l-beds">Beds<input id="l-beds" type="number" min="0" inputmode="numeric"></label>
+          <label for="l-baths">Baths<input id="l-baths" type="number" min="0" step="0.5" inputmode="decimal"></label>
+        </div>
+        <div class="checks">
+          <label class="check" for="l-king"><input id="l-king" type="checkbox">Has a king bed</label>
+          <label class="check" for="l-pets"><input id="l-pets" type="checkbox">Pets allowed</label>
+        </div>
+        <label for="l-notes">Notes<textarea id="l-notes" rows="2" placeholder="Pool, 10 min to the parks, free parking"></textarea></label>
+        <button type="submit" class="go" style="width:100%;margin-top:14px">Add to shortlist</button>
+      </form>
+      <div>
+        <div class="items" id="items"><div class="empty">Loading the shortlist…</div></div>
+        <div id="status"></div>
+      </div>
+    </div>
+  </div>
+</section>
+<footer>Prices and availability come from each booking site. This page only builds the searches and keeps your group's list.</footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc=encodeURIComponent;
+const F=['dest','near','radius','checkin','checkout','adults','kids','ages','rooms','bedrooms','beds','baths','pmin','pmax','king','pets'];
+const BOOL=['king','pets'];
+const NUM=['radius','adults','kids','rooms','bedrooms','beds','baths','pmin','pmax'];
+const KEY='stayfinder-trip-v1';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const addDays=n=>{const d=new Date();d.setDate(d.getDate()+n);return ymd(d)};
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return Date.UTC(y,m-1,d)};
+const mdy=s=>{if(!s)return'';const[y,m,d]=s.split('-');return m+'/'+d+'/'+y};
+const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{month:'short',day:'numeric'})};
+const money=n=>'$'+Math.round(n).toLocaleString();
+
+function trip(){const t={};F.forEach(k=>t[k]=BOOL.includes(k)?$(k).checked:$(k).value.trim());NUM.forEach(k=>t[k]=t[k]===''?0:Math.max(0,+t[k]||0));return t}
+function fill(t){F.forEach(k=>{if(BOOL.includes(k)){$(k).checked=!!(t&&t[k]);return}if(t&&t[k]!=null&&t[k]!==0)$(k).value=t[k];else if(t&&!['adults','rooms','checkin','checkout'].includes(k))$(k).value=''})}
+function nights(t){if(!t.checkin||!t.checkout)return 0;const n=Math.round((parse(t.checkout)-parse(t.checkin))/864e5);return n>0?n:0}
+function qs(o){return Object.entries(o).filter(([,v])=>v!==''&&v!=null&&v!==0).map(([k,v])=>enc(k)+'='+enc(v)).join('&')}
+const where=t=>t.near?(t.dest?t.near+', '+t.dest:t.near):t.dest;
+
+const ages=t=>{const a=(String(t.ages||'').match(/\d+/g)||[]).map(Number).filter(n=>n<=17),o=[];for(let i=0;i<t.kids;i++)o.push(a[i]??10);return o};
+const kidsEx=t=>ages(t).map(x=>'1_'+x).join(',');
+const LBL={dates:'dates',guests:'guests',kids:"kids' ages",bedrooms:'bedrooms',beds:'beds',baths:'baths',price:'price',king:'king bed',pets:'pets'};
+const wants=t=>['dates','guests',t.kids&&'kids',t.bedrooms&&'bedrooms',t.beds&&'beds',t.baths&&'baths',(t.pmin||t.pmax)&&'price',t.king&&'king',t.pets&&'pets'].filter(Boolean);
+const SITES=[
+ {g:'Vacation rentals',n:'VRBO',c:'#1a4fd6',has:['dates','guests','kids','bedrooms','beds','baths','price','king','pets'],
+  u:t=>'https://www.vrbo.com/search?'+qs({destination:where(t),startDate:t.checkin,endDate:t.checkout,adults:t.adults,children:kidsEx(t),bedroom_count_gt:t.bedrooms,bed_count_ge:t.beds,us_bathroom_count_gt:Math.floor(t.baths),king_bed_gt:t.king?1:0,house_rules_group:t.pets?'pets_allowed':''})+(t.pmin||t.pmax?'&nightly_price='+(t.pmin||0)+'&nightly_price='+(t.pmax||10000):'')},
+ {g:'Vacation rentals',n:'Airbnb',c:'#ff385c',has:['dates','guests','kids','bedrooms','beds','baths','price','pets'],
+  u:t=>'https://www.airbnb.com/s/'+enc(where(t))+'/homes?'+qs({checkin:t.checkin,checkout:t.checkout,adults:t.adults,children:t.kids,pets:t.pets?1:0,min_bedrooms:t.bedrooms,min_beds:t.beds,min_bathrooms:Math.floor(t.baths),price_min:t.pmin,price_max:t.pmax})},
+ {g:'Hotels & more',n:'Booking.com',c:'#003b95',has:['dates','guests','kids','bedrooms','price','pets'],
+  u:t=>{const nf=[];if(t.pmin||t.pmax)nf.push('price=USD-'+(t.pmin||0)+'-'+(t.pmax||'max')+'-1');if(t.bedrooms)nf.push('entire_place_bedroom_count='+t.bedrooms);if(t.pets)nf.push('hotelfacility=4');return'https://www.booking.com/searchresults.html?'+qs({ss:where(t),checkin:t.checkin,checkout:t.checkout,group_adults:t.adults,group_children:t.kids,no_rooms:t.rooms||1,nflt:nf.join(';')})+ages(t).map(x=>'&age='+x).join('')}},
+ {g:'Hotels & more',n:'Expedia',c:'#191e3b',has:['dates','guests','kids','pets'],
+  u:t=>'https://www.expedia.com/Hotel-Search?'+qs({destination:where(t),startDate:t.checkin,endDate:t.checkout,adults:t.adults,children:kidsEx(t),rooms:t.rooms||1,amenities:t.pets?'PETS':''})},
+ {g:'Hotels & more',n:'Hotels.com',c:'#d32f2f',has:['dates','guests','kids','pets'],
+  u:t=>'https://www.hotels.com/Hotel-Search?'+qs({destination:where(t),startDate:t.checkin,endDate:t.checkout,adults:t.adults,children:kidsEx(t),rooms:t.rooms||1,amenities:t.pets?'PETS':''})},
+ {g:'Hotels & more',n:'Google Hotels',c:'#0f9d58',has:['dates','pets'],
+  u:t=>'https://www.google.com/travel/search?'+qs({q:(t.pets?'pet friendly ':'')+'hotels near '+where(t)+(t.checkin&&t.checkout?' '+nice(t.checkin)+' to '+nice(t.checkout):'')})},
+ {g:'Hotel chains (good for points)',n:'Marriott',c:'#8c1d40',has:['dates'],
+  u:t=>'https://www.marriott.com/search/findHotels.mi?'+qs({'destinationAddress.destination':where(t),fromDate:mdy(t.checkin),toDate:mdy(t.checkout),roomCount:t.rooms||1,numAdultsPerRoom:t.adults})},
+ {g:'Hotel chains (good for points)',n:'Hilton',c:'#104c97',has:['dates','guests'],
+  u:t=>'https://www.hilton.com/en/search/?'+qs({query:where(t),arrivalDate:t.checkin,departureDate:t.checkout,numRooms:t.rooms||1,room1NumAdults:t.adults,room1NumChildren:t.kids})},
+ {g:'Hotel chains (good for points)',n:'Hyatt',c:'#5b2c83',has:['dates','guests'],
+  u:t=>'https://www.hyatt.com/search/hotels/en-US/'+enc(where(t))+'?'+qs({checkinDate:t.checkin,checkoutDate:t.checkout,rooms:t.rooms||1,adults:t.adults,kids:t.kids})}
+];
+
+function render(){
+  const t=trip(),n=nights(t),ok=!!(t.dest||t.near);
+  store.set(KEY,t);
+  const guests=t.adults+t.kids;
+  const budget=n&&(t.pmin||t.pmax)?(t.pmin?money(t.pmin*n):'$0')+' – '+(t.pmax?money(t.pmax*n):'no limit'):'Set a budget';
+  const needs=[t.bedrooms&&t.bedrooms+' bd',t.beds&&t.beds+' beds',t.baths&&t.baths+' ba',t.king&&'king',t.pets&&'pets'].filter(Boolean).join(' · ')||'Any size';
+  $('summary').innerHTML=[
+    [n?n+' night'+(n>1?'s':''):'Pick dates',n?nice(t.checkin)+' – '+nice(t.checkout):'Check-in and check-out'],
+    [guests+' guest'+(guests!==1?'s':''),t.adults+' adults, '+t.kids+' kids'],
+    [esc(needs),'Must-haves'],
+    [esc(budget),n?'Total for the stay':'Nightly × nights']
+  ].map(([b,s])=>'<div><b>'+b+'</b><small>'+esc(s)+'</small></div>').join('');
+  let html='',g='';
+  if(!ok)html+='<p class="note" style="margin:0 0 14px;font-weight:700">Type a destination to light up the search buttons.</p>';
+  if(ok&&t.near)html+='<p style="margin:0 0 14px"><a class="go" style="display:inline-block;padding:10px 16px;border-radius:14px;text-decoration:none;font-weight:800" href="https://www.google.com/maps/search/?api=1&query='+enc(where(t))+'" target="_blank" rel="noopener">See the area around '+esc(t.near)+(t.radius?' ('+t.radius+' mi)':'')+'</a></p>';
+  for(const s of SITES){
+    if(s.g!==g){if(g)html+='</div>';g=s.g;html+='<h3 class="group-h">'+esc(g)+'</h3><div class="sites">'}
+    html+='<a class="site'+(ok?'':' off')+'" style="background:'+s.c+'" href="'+(ok?esc(s.u(t)):'#')+'" target="_blank" rel="noopener"><span class="k">'+esc(s.g)+'</span><h3>'+esc(s.n)+'</h3><p>Fills in: '+esc(wants(t).filter(w=>s.has.includes(w)).map(w=>LBL[w]).join(', ')||'the place')+'</p>'+(()=>{const m=wants(t).filter(w=>!s.has.includes(w)).map(w=>LBL[w]);return m.length?'<span class="skip">Set on site: '+esc(m.join(', '))+'</span>':''})()+'<span class="open">Search '+esc(s.n)+' →</span></a>';
+  }
+  $('sites').innerHTML=html+'</div>';
+  renderItems();
+}
+
+/* start values */
+const saved=store.get(KEY);
+if(saved)fill(saved);
+if(!$('checkin').value)$('checkin').value=addDays(30);
+if(!$('checkout').value)$('checkout').value=addDays(35);
+$('trip').addEventListener('input',render);
+$('trip').addEventListener('submit',e=>e.preventDefault());
+$('checkin').addEventListener('change',()=>{const t=trip();if(t.checkin&&(!t.checkout||nights(t)===0)){const d=new Date(parse(t.checkin)+864e5*3);$('checkout').value=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());render()}});
+$('reset').addEventListener('click',()=>{F.forEach(k=>$(k).value='');$('adults').value=2;$('kids').value=0;$('rooms').value=1;$('king').checked=false;$('pets').checked=false;$('checkin').value=addDays(30);$('checkout').value=addDays(35);render()});
+
+/* ---------- shared shortlist (Vercel API + Upstash Redis, falls back to this device) ---------- */
+let items=[],votes={},groupTrip=null,shared=false;
+const status=m=>{$('status').textContent=m||''};
+const LKEY='stayfinder-list-v1',VKEY='stayfinder-votes-v1',IDKEY='stayfinder-me-v1',NKEY='stayfinder-name-v1';
+let me=store.get(IDKEY);if(!me){me='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);store.set(IDKEY,me)}
+$('me-name').value=store.get(NKEY)||'';
+$('me-name').addEventListener('input',()=>store.set(NKEY,$('me-name').value.trim()));
+const myName=()=>$('me-name').value.trim()||'Someone';
+
+async function api(path,opts={}){
+  const r=await fetch('/api/'+path,{...opts,headers:{'Content-Type':'application/json'},body:opts.body?JSON.stringify(opts.body):undefined});
+  if(!r.ok)throw new Error((await r.json().catch(()=>({}))).error||('HTTP '+r.status));
+  return r.json();
+}
+
+function siteOf(url){try{const h=new URL(url).hostname.replace(/^www\./,'');const m={'vrbo.com':'VRBO','airbnb.com':'Airbnb','booking.com':'Booking.com','expedia.com':'Expedia','hotels.com':'Hotels.com','google.com':'Google','marriott.com':'Marriott','hilton.com':'Hilton','hyatt.com':'Hyatt'};for(const k in m)if(h.endsWith(k))return m[k];return h}catch(e){return''}}
+
+function renderItems(){
+  const t=trip();
+  const voters=id=>Object.entries(votes).filter(([,v])=>(v.ids||[]).includes(id));
+  const count=id=>voters(id).length;
+  const list=items.slice().sort((a,b)=>count(b.id)-count(a.id)||(b.at||0)-(a.at||0));
+  if(!list.length){$('items').innerHTML='<div class="empty">No places saved yet. Search a site above, then paste your favorite listings here.</div>';return}
+  const n=nights(t);
+  $('items').innerHTML=list.map(i=>{
+    const c=count(i.id),mine=(votes[me]?.ids||[]).includes(i.id);
+    const chip=(have,need,label)=>have===''||have==null?'':'<span class="'+(need?(+have>=need?'ok':'no'):'')+'">'+esc(have)+' '+label+'</span>';
+    const price=i.price!==''&&i.price!=null?'<span class="'+(t.pmax?(+i.price<=t.pmax?'ok':'no'):'')+'">'+money(+i.price)+'/night'+(n?' · '+money(i.price*n)+' total':'')+'</span>':'';
+    const safe=/^https:\/\//i.test(i.url||'')?i.url:'';
+    const vs=voters(i.id).map(([u,v])=>u===me?'You':(v.name||'Someone'));
+    return '<article class="item"><button type="button" class="vote'+(mine?' on':'')+'" data-vote="'+esc(i.id)+'" aria-pressed="'+mine+'" aria-label="Vote for '+esc(i.name)+'"><b>'+c+'</b><small>'+(mine?'Voted':'Vote')+'</small></button>'+
+      '<div><h3>'+(safe?'<a href="'+esc(safe)+'" target="_blank" rel="noopener">'+esc(i.name)+' ↗</a>':esc(i.name))+'</h3>'+
+      '<div class="meta"><span>'+esc(i.site||siteOf(i.url))+'</span>'+price+chip(i.bedrooms,t.bedrooms,'bedrooms')+chip(i.beds,t.beds,'beds')+chip(i.baths,t.baths,'baths')+(i.king?'<span class="'+(t.king?'ok':'')+'">King bed</span>':(t.king?'<span class="no">No king listed</span>':''))+(i.pets?'<span class="'+(t.pets?'ok':'')+'">Pets OK</span>':(t.pets?'<span class="no">Pets not listed</span>':''))+'</div>'+
+      (i.notes?'<p>'+esc(i.notes)+'</p>':'')+
+      '<p>Added by '+esc(i.byId===me?'You':(i.byName||'Someone'))+(vs.length?' · Votes: '+esc(vs.join(', ')):'')+'</p></div>'+
+      '<button type="button" class="del" data-del="'+esc(i.id)+'" aria-label="Remove '+esc(i.name)+'">✕</button></article>';
+  }).join('');
+}
+
+$('items').addEventListener('click',async e=>{
+  const v=e.target.closest('[data-vote]'),d=e.target.closest('[data-del]');
+  if(v){const id=v.dataset.vote,cur=new Set(votes[me]?.ids||[]),on=!cur.has(id);on?cur.add(id):cur.delete(id);votes={...votes,[me]:{name:myName(),ids:[...cur]}};renderItems();
+    try{if(shared)await api('votes',{method:'POST',body:{voter:me,name:myName(),ids:[...cur]}});else store.set(VKEY,votes)}catch(err){status('Your vote could not be saved: '+err.message)}}
+  if(d){const id=d.dataset.del;if(!items.some(x=>x.id===id))return;
+    if(d.dataset.sure!=='1'){d.dataset.sure='1';d.textContent='Remove?';d.style.fontSize='14px';setTimeout(()=>{if(d.isConnected){d.dataset.sure='';d.textContent='✕';d.style.fontSize=''}},3000);return}
+    items=items.filter(x=>x.id!==id);renderItems();
+    try{if(shared)await api('listings?id='+encodeURIComponent(id),{method:'DELETE'});else store.set(LKEY,items)}catch(err){status('Could not remove that place: '+err.message)}}
+});
+
+$('add').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const url=$('l-url').value.trim(),name=$('l-name').value.trim();
+  if(!/^https?:\/\//i.test(url)){status('Paste the full link, starting with https://');return}
+  const v=k=>$(k).value.trim()===''?'':+$(k).value;
+  const id='p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  const it={id,name,url:url.replace(/^http:/i,'https:'),site:siteOf(url),price:v('l-price'),bedrooms:v('l-bedrooms'),beds:v('l-beds'),baths:v('l-baths'),king:$('l-king').checked,pets:$('l-pets').checked,notes:$('l-notes').value.trim(),byId:me,byName:myName(),at:Date.now()};
+  items=[...items,it];renderItems();
+  ['l-url','l-name','l-price','l-bedrooms','l-beds','l-baths','l-notes'].forEach(k=>$(k).value='');$('l-king').checked=false;$('l-pets').checked=false;
+  status('Added!');setTimeout(()=>status(''),2500);
+  try{if(shared)await api('listings',{method:'POST',body:it});else store.set(LKEY,items)}catch(err){status('That place could not be saved for the group: '+err.message)}
+});
+
+$('share').addEventListener('click',async()=>{
+  const t=trip();
+  if(!shared){store.set(KEY,t);$('share-msg').textContent='Saved on this device. Group sharing turns on once storage is connected in Vercel (see README).';return}
+  try{await api('trip',{method:'POST',body:t});groupTrip=t;$('share-msg').textContent='Saved! Everyone opening this page will see this trip.';showBanner()}
+  catch(err){$('share-msg').textContent='Could not save the group trip: '+err.message}
+});
+$('load-group').addEventListener('click',()=>{if(groupTrip){fill(groupTrip);render();$('banner').classList.remove('show')}});
+
+function showBanner(){
+  if(!groupTrip){$('banner').classList.remove('show');return}
+  const t=trip(),same=F.every(k=>String(groupTrip[k]??'')===String(t[k]??''));
+  if(same){$('banner').classList.remove('show');return}
+  $('banner-txt').textContent='Group trip: '+where(groupTrip)+(groupTrip.checkin?' · '+nice(groupTrip.checkin)+' – '+nice(groupTrip.checkout):'');
+  $('banner').classList.add('show');
+}
+$('trip').addEventListener('input',showBanner);
+
+function localMode(msg){
+  shared=false;items=store.get(LKEY)||[];votes=store.get(VKEY)||{};
+  status(msg||'Shortlist is saved on this device only.');
+  renderItems();
+}
+
+async function refresh(){
+  try{
+    const [l,v,tr]=await Promise.all([api('listings'),api('votes'),api('trip')]);
+    shared=true;
+    const editing=document.activeElement&&$('items').contains(document.activeElement);
+    items=l.items||[];votes=v.votes||{};groupTrip=tr.trip||null;
+    if(!editing)renderItems();
+    showBanner();
+    if($('status').textContent.startsWith('Shortlist is saved'))status('');
+    return true;
+  }catch(err){return false}
+}
+
+render();
+(async()=>{
+  if(location.protocol==='file:'){localMode('Opened as a file, so the shortlist is saved on this device only.');return}
+  if(await refresh()){setInterval(()=>{if(!document.hidden)refresh()},15000);addEventListener('focus',refresh)}
+  else localMode('Shortlist is saved on this device only. Connect Upstash Redis storage in Vercel to share it (see README).');
+})();
+}
+</script>
+</body>
+</html>
