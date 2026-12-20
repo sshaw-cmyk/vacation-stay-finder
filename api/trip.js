@@ -24,8 +24,12 @@ export default async function handler(req, res) {
         ages: str(b.ages, 60),
         king: b.king === true,
         pets: b.pets === true,
+        flex: b.flex === true,
+        fstart: DATE.test(b.fstart) ? b.fstart : '',
+        fend: DATE.test(b.fend) ? b.fend : '',
+        fday: ['any', '0', '1', '5', '6'].includes(String(b.fday)) ? String(b.fday) : 'any',
       };
-      for (const f of ['radius', 'adults', 'kids', 'rooms', 'bedrooms', 'beds', 'baths', 'pmin', 'pmax']) {
+      for (const f of ['radius', 'adults', 'kids', 'rooms', 'bedrooms', 'beds', 'baths', 'pmin', 'pmax', 'fnights', 'fsite']) {
         trip[f] = num(b[f]) || 0;
       }
       await redis.set(k, trip);

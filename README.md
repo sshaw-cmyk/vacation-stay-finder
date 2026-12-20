@@ -6,6 +6,7 @@ Plan a group vacation stay in one place:
 - One click opens **VRBO, Airbnb, Booking.com, Expedia, Hotels.com, Google Hotels, Marriott, Hilton and Hyatt** with the search already filled in.
 - A **group shortlist** lets family and friends paste listings they like and vote. The most-voted places rise to the top.
 - **Save as group trip** shares your trip details with everyone who opens the site.
+- **Flexible dates** lists every stay of your trip length within a date window. Your group types in the best price found for each, and the cheapest dates are highlighted.
 
 ## What's in this project
 
@@ -15,6 +16,7 @@ Plan a group vacation stay in one place:
 | `api/listings.js` | Saves, lists and removes shortlist places |
 | `api/votes.js` | Saves each person's votes |
 | `api/trip.js` | Saves the shared group trip |
+| `api/prices.js` | Saves the prices your group finds for each flexible date option |
 | `api/_store.js` | Connects to the database (not a page of its own) |
 | `package.json` | Lists the one library the server code needs |
 

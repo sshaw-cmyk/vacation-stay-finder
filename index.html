@@ -39,6 +39,27 @@ input:focus,select:focus,textarea:focus,button:focus-visible,a:focus-visible{out
 .check{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer}
 .check input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--pink);flex:none}
 .site .skip{font-size:13px;font-weight:800;background:#ffffff2e;border-radius:10px;padding:4px 8px;align-self:flex-start}
+.flexp{margin-top:22px;border:4px solid #7a3cff}
+.flexp h2{font-size:26px;margin-bottom:6px}
+#flex-best{margin:12px 0 16px}
+.best-box{background:#7a3cff;color:#fff;border-radius:16px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.best-box b{font-family:Fredoka,sans-serif;font-size:24px;line-height:1.1;display:block}
+.best-box div{flex:1 1 220px}
+.best-box button{background:#fff;color:#3b1a85}
+.opts{display:grid;gap:8px}
+.opt{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(190px,1.2fr) auto;gap:8px 12px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+.opt.best{border-color:#7a3cff;background:light-dark(#f3edff,#2a2060)}
+.od b{display:block;font-size:15px}.od small{color:var(--soft);font-weight:700}
+.ol{display:flex;flex-wrap:wrap;gap:6px}
+.ol a{font-size:13px;font-weight:800;text-decoration:none;border-radius:99px;padding:6px 10px;color:#fff;min-height:32px;display:inline-flex;align-items:center}
+.op{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+.op input,.op select{margin:0;padding:8px;font-size:16px}
+.op .meter{grid-column:1/-1;height:8px;border-radius:9px;background:light-dark(#eee8f8,#2c2a55);overflow:hidden}
+.op .meter span{display:block;height:100%;background:#7a3cff;border-radius:9px;width:0}
+.op .pn{grid-column:1/-1;font-size:13px;font-weight:700;color:var(--soft)}
+.use{background:var(--sun);color:#1a1838;padding:8px 14px;justify-self:start}
+.tag{background:#7a3cff;color:#fff;border-radius:99px;padding:2px 8px;font-size:12px;font-weight:800;margin-left:6px}
+@media(max-width:700px){.opt{grid-template-columns:minmax(0,1fr) auto}.ol,.op{grid-column:1/-1}}
 .hint{font-size:13px;color:var(--soft);margin:6px 0 0}
 button{font:inherit;font-weight:800;border:0;border-radius:14px;min-height:44px;padding:10px 16px;cursor:pointer}
 .go{background:var(--pink);color:#fff}
@@ -163,6 +184,22 @@ footer{padding:20px;text-align:center;font-size:13px;color:var(--soft)}
           <label for="pmax">Up to<input id="pmax" name="pmax" type="number" min="0" step="10" placeholder="No limit" inputmode="numeric"></label>
         </div>
       </fieldset>
+      <fieldset>
+        <legend><i style="background:#7a3cff">5</i>Flexible dates</legend>
+        <label class="check" for="flex"><input id="flex" type="checkbox">My dates are flexible. Help me find the cheapest time.</label>
+        <div id="flex-box" hidden>
+          <div class="row">
+            <label for="fstart">Earliest check-in<input id="fstart" type="date"></label>
+            <label for="fend">Latest check-out<input id="fend" type="date"></label>
+          </div>
+          <div class="row">
+            <label for="fnights">Nights<input id="fnights" type="number" min="1" max="30" inputmode="numeric"></label>
+            <label for="fday">Check in on<select id="fday"><option value="any">Any day</option><option value="5">Fridays</option><option value="6">Saturdays</option><option value="0">Sundays</option><option value="1">Mondays</option></select></label>
+          </div>
+          <label for="fsite">VRBO, Expedia &amp; Hotels.com also search<select id="fsite"><option value="0">Exact dates only</option><option value="1">± 1 day</option><option value="2">± 2 days</option><option value="3" selected>± 3 days</option><option value="7">± 7 days</option></select></label>
+          <p class="hint">The app lists every stay of this length in your window. Search a few, type the best total you find, and the cheapest dates rise to the top for the whole group.</p>
+        </div>
+      </fieldset>
       <div class="row">
         <button type="button" class="ghost" id="reset">Clear</button>
         <button type="button" class="go" id="share">Save as group trip</button>
@@ -175,6 +212,12 @@ footer{padding:20px;text-align:center;font-size:13px;color:var(--soft)}
       <div class="summary" id="summary"></div>
       <div id="sites"></div>
       <p class="note">Each card opens that site in a new tab with your details filled in, and lists anything that site can't take from a link so you can set it there. On VRBO, Expedia and Hotels.com the date and traveler boxes at the top can show old values, but the results use your trip. Don't press their Search button, or the filters reset.</p>
+      <div class="panel flexp" id="flexp" hidden>
+        <h2>Cheapest dates</h2>
+        <p class="hint" id="flex-sum"></p>
+        <div id="flex-best"></div>
+        <div class="opts" id="opts"></div>
+      </div>
     </section>
   </div>
 </main>
@@ -218,9 +261,9 @@ footer{padding:20px;text-align:center;font-size:13px;color:var(--soft)}
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enc=encodeURIComponent;
-const F=['dest','near','radius','checkin','checkout','adults','kids','ages','rooms','bedrooms','beds','baths','pmin','pmax','king','pets'];
-const BOOL=['king','pets'];
-const NUM=['radius','adults','kids','rooms','bedrooms','beds','baths','pmin','pmax'];
+const F=['dest','near','radius','checkin','checkout','adults','kids','ages','rooms','bedrooms','beds','baths','pmin','pmax','king','pets','flex','fstart','fend','fnights','fday','fsite'];
+const BOOL=['king','pets','flex'];
+const NUM=['radius','adults','kids','rooms','bedrooms','beds','baths','pmin','pmax','fnights','fsite'];
 const KEY='stayfinder-trip-v1';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
@@ -233,26 +276,26 @@ const nice=s=>{if(!s)return'';const[y,m,d]=s.split('-').map(Number);return new D
 const money=n=>'$'+Math.round(n).toLocaleString();
 
 function trip(){const t={};F.forEach(k=>t[k]=BOOL.includes(k)?$(k).checked:$(k).value.trim());NUM.forEach(k=>t[k]=t[k]===''?0:Math.max(0,+t[k]||0));return t}
-function fill(t){F.forEach(k=>{if(BOOL.includes(k)){$(k).checked=!!(t&&t[k]);return}if(t&&t[k]!=null&&t[k]!==0)$(k).value=t[k];else if(t&&!['adults','rooms','checkin','checkout'].includes(k))$(k).value=''})}
+function fill(t){F.forEach(k=>{if(BOOL.includes(k)){$(k).checked=!!(t&&t[k]);return}if(t&&t[k]!=null&&t[k]!==0)$(k).value=t[k];else if(t&&!['adults','rooms','checkin','checkout','fday','fsite'].includes(k))$(k).value=''})}
 function nights(t){if(!t.checkin||!t.checkout)return 0;const n=Math.round((parse(t.checkout)-parse(t.checkin))/864e5);return n>0?n:0}
 function qs(o){return Object.entries(o).filter(([,v])=>v!==''&&v!=null&&v!==0).map(([k,v])=>enc(k)+'='+enc(v)).join('&')}
 const where=t=>t.near?(t.dest?t.near+', '+t.dest:t.near):t.dest;
 
 const ages=t=>{const a=(String(t.ages||'').match(/\d+/g)||[]).map(Number).filter(n=>n<=17),o=[];for(let i=0;i<t.kids;i++)o.push(a[i]??10);return o};
 const kidsEx=t=>ages(t).map(x=>'1_'+x).join(',');
-const LBL={dates:'dates',guests:'guests',kids:"kids' ages",bedrooms:'bedrooms',beds:'beds',baths:'baths',price:'price',king:'king bed',pets:'pets'};
-const wants=t=>['dates','guests',t.kids&&'kids',t.bedrooms&&'bedrooms',t.beds&&'beds',t.baths&&'baths',(t.pmin||t.pmax)&&'price',t.king&&'king',t.pets&&'pets'].filter(Boolean);
+const LBL={flex:'± days',dates:'dates',guests:'guests',kids:"kids' ages",bedrooms:'bedrooms',beds:'beds',baths:'baths',price:'price',king:'king bed',pets:'pets'};
+const wants=t=>['dates','guests',t.kids&&'kids',t.bedrooms&&'bedrooms',t.beds&&'beds',t.baths&&'baths',(t.pmin||t.pmax)&&'price',t.king&&'king',t.pets&&'pets',t.flex&&t.fsite&&'flex'].filter(Boolean);
 const SITES=[
- {g:'Vacation rentals',n:'VRBO',c:'#1a4fd6',has:['dates','guests','kids','bedrooms','beds','baths','price','king','pets'],
-  u:t=>'https://www.vrbo.com/search?'+qs({destination:where(t),startDate:t.checkin,endDate:t.checkout,adults:t.adults,children:kidsEx(t),bedroom_count_gt:t.bedrooms,bed_count_ge:t.beds,us_bathroom_count_gt:Math.floor(t.baths),king_bed_gt:t.king?1:0,house_rules_group:t.pets?'pets_allowed':''})+(t.pmin||t.pmax?'&nightly_price='+(t.pmin||0)+'&nightly_price='+(t.pmax||10000):'')},
+ {g:'Vacation rentals',n:'VRBO',c:'#1a4fd6',has:['dates','guests','kids','bedrooms','beds','baths','price','king','pets','flex'],
+  u:t=>'https://www.vrbo.com/search?'+qs({destination:where(t),startDate:t.checkin,endDate:t.checkout,adults:t.adults,children:kidsEx(t),bedroom_count_gt:t.bedrooms,bed_count_ge:t.beds,us_bathroom_count_gt:Math.floor(t.baths),king_bed_gt:t.king?1:0,house_rules_group:t.pets?'pets_allowed':'',flexibility:t.flex&&t.fsite?t.fsite+'_DAY':''})+(t.pmin||t.pmax?'&nightly_price='+(t.pmin||0)+'&nightly_price='+(t.pmax||10000):'')},
  {g:'Vacation rentals',n:'Airbnb',c:'#ff385c',has:['dates','guests','kids','bedrooms','beds','baths','price','pets'],
   u:t=>'https://www.airbnb.com/s/'+enc(where(t))+'/homes?'+qs({checkin:t.checkin,checkout:t.checkout,adults:t.adults,children:t.kids,pets:t.pets?1:0,min_bedrooms:t.bedrooms,min_beds:t.beds,min_bathrooms:Math.floor(t.baths),price_min:t.pmin,price_max:t.pmax})},
  {g:'Hotels & more',n:'Booking.com',c:'#003b95',has:['dates','guests','kids','bedrooms','price','pets'],
   u:t=>{const nf=[];if(t.pmin||t.pmax)nf.push('price=USD-'+(t.pmin||0)+'-'+(t.pmax||'max')+'-1');if(t.bedrooms)nf.push('entire_place_bedroom_count='+t.bedrooms);if(t.pets)nf.push('hotelfacility=4');return'https://www.booking.com/searchresults.html?'+qs({ss:where(t),checkin:t.checkin,checkout:t.checkout,group_adults:t.adults,group_children:t.kids,no_rooms:t.rooms||1,nflt:nf.join(';')})+ages(t).map(x=>'&age='+x).join('')}},
- {g:'Hotels & more',n:'Expedia',c:'#191e3b',has:['dates','guests','kids','pets'],
-  u:t=>'https://www.expedia.com/Hotel-Search?'+qs({destination:where(t),startDate:t.checkin,endDate:t.checkout,adults:t.adults,children:kidsEx(t),rooms:t.rooms||1,amenities:t.pets?'PETS':''})},
- {g:'Hotels & more',n:'Hotels.com',c:'#d32f2f',has:['dates','guests','kids','pets'],
-  u:t=>'https://www.hotels.com/Hotel-Search?'+qs({destination:where(t),startDate:t.checkin,endDate:t.checkout,adults:t.adults,children:kidsEx(t),rooms:t.rooms||1,amenities:t.pets?'PETS':''})},
+ {g:'Hotels & more',n:'Expedia',c:'#191e3b',has:['dates','guests','kids','pets','flex'],
+  u:t=>'https://www.expedia.com/Hotel-Search?'+qs({destination:where(t),startDate:t.checkin,endDate:t.checkout,adults:t.adults,children:kidsEx(t),rooms:t.rooms||1,amenities:t.pets?'PETS':'',flexibility:t.flex&&t.fsite?t.fsite+'_DAY':''})},
+ {g:'Hotels & more',n:'Hotels.com',c:'#d32f2f',has:['dates','guests','kids','pets','flex'],
+  u:t=>'https://www.hotels.com/Hotel-Search?'+qs({destination:where(t),startDate:t.checkin,endDate:t.checkout,adults:t.adults,children:kidsEx(t),rooms:t.rooms||1,amenities:t.pets?'PETS':'',flexibility:t.flex&&t.fsite?t.fsite+'_DAY':''})},
  {g:'Hotels & more',n:'Google Hotels',c:'#0f9d58',has:['dates','pets'],
   u:t=>'https://www.google.com/travel/search?'+qs({q:(t.pets?'pet friendly ':'')+'hotels near '+where(t)+(t.checkin&&t.checkout?' '+nice(t.checkin)+' to '+nice(t.checkout):'')})},
  {g:'Hotel chains (good for points)',n:'Marriott',c:'#8c1d40',has:['dates'],
@@ -283,8 +326,75 @@ function render(){
     html+='<a class="site'+(ok?'':' off')+'" style="background:'+s.c+'" href="'+(ok?esc(s.u(t)):'#')+'" target="_blank" rel="noopener"><span class="k">'+esc(s.g)+'</span><h3>'+esc(s.n)+'</h3><p>Fills in: '+esc(wants(t).filter(w=>s.has.includes(w)).map(w=>LBL[w]).join(', ')||'the place')+'</p>'+(()=>{const m=wants(t).filter(w=>!s.has.includes(w)).map(w=>LBL[w]);return m.length?'<span class="skip">Set on site: '+esc(m.join(', '))+'</span>':''})()+'<span class="open">Search '+esc(s.n)+' →</span></a>';
   }
   $('sites').innerHTML=html+'</div>';
+  renderFlex(t,ok);
   renderItems();
 }
+
+/* ---------- flexible dates ---------- */
+let prices={},lastKey='';
+const shift=(s,n)=>{const d=new Date(parse(s)+n*864e5);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())};
+const wday=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})};
+const QUICK=['VRBO','Airbnb','Booking.com','Google Hotels'];
+function options(t){
+  if(!t.flex||!t.fstart||!t.fend||parse(t.fend)<=parse(t.fstart))return{list:[],more:false};
+  const n=t.fnights||nights(t)||1,list=[];let d=t.fstart,more=false;
+  for(let g=0;g<400;g++,d=shift(d,1)){
+    const e=shift(d,n);if(parse(e)>parse(t.fend))break;
+    if(t.fday!=='any'&&String(new Date(parse(d)).getUTCDay())!==String(t.fday))continue;
+    if(list.length>=60){more=true;break}
+    list.push({ci:d,co:e,n,k:'d'+d.replace(/-/g,'')+'n'+n});
+  }
+  return{list,more};
+}
+function renderFlex(t,ok){
+  $('flex-box').hidden=!t.flex;
+  const {list,more}=options(t);
+  $('flexp').hidden=!(t.flex&&ok);
+  if(!t.flex||!ok)return;
+  const key=list.map(o=>o.k).join()+'|'+where(t)+'|'+t.adults+t.kids+t.bedrooms+t.pets+t.king;
+  if(!list.length){$('opts').innerHTML='<p class="hint">Pick an earliest check-in and latest check-out at least '+esc(t.fnights||1)+' nights apart.</p>';$('flex-best').innerHTML='';$('flex-sum').textContent='';lastKey='';return}
+  if(key!==lastKey){
+    lastKey=key;
+    const sel='<option value="">Site</option>'+SITES.map(x=>'<option>'+esc(x.n)+'</option>').join('')+'<option>Other</option>';
+    $('opts').innerHTML=list.map(o=>{
+      const tt={...t,checkin:o.ci,checkout:o.co,flex:false};
+      const links=QUICK.map(n=>{const x=SITES.find(z=>z.n===n);return'<a href="'+esc(x.u(tt))+'" target="_blank" rel="noopener" style="background:'+x.c+'">'+esc(n.replace('Google Hotels','Google'))+'</a>'}).join('');
+      return '<div class="opt" data-k="'+o.k+'" data-ci="'+o.ci+'" data-co="'+o.co+'" data-n="'+o.n+'"><div class="od"><b>'+esc(wday(o.ci))+' – '+esc(wday(o.co))+'</b><small>'+o.n+' nights</small></div><div class="ol">'+links+'</div><div class="op"><input type="number" min="0" step="1" inputmode="numeric" placeholder="Total $" aria-label="Best total price for '+esc(wday(o.ci))+'" data-price><select aria-label="Where you found it" data-site>'+sel+'</select><div class="meter"><span></span></div><span class="pn"></span></div><button type="button" class="use" data-use>Use</button></div>';
+    }).join('')+(more?'<p class="hint">Showing the first 60 options. Narrow the window or pick a check-in day to see the rest.</p>':'');
+  }
+  updatePrices();
+}
+function updatePrices(){
+  const rows=[...document.querySelectorAll('#opts .opt')];if(!rows.length)return;
+  const vals=rows.map(r=>prices[r.dataset.k]).filter(p=>p&&p.price>0).map(p=>+p.price);
+  const max=Math.max(...vals,1),min=vals.length?Math.min(...vals):0;
+  let best=null;
+  for(const r of rows){
+    const p=prices[r.dataset.k],inp=r.querySelector('[data-price]'),sel=r.querySelector('[data-site]');
+    if(document.activeElement!==inp)inp.value=p&&p.price>0?p.price:'';
+    if(document.activeElement!==sel)sel.value=p&&p.site||'';
+    const has=!!(p&&p.price>0),isBest=has&&+p.price===min;
+    r.classList.toggle('best',isBest);
+    r.querySelector('.meter span').style.width=has?Math.max(6,p.price/max*100)+'%':'0';
+    r.querySelector('.pn').innerHTML=has?esc(money(p.price/r.dataset.n))+' a night'+(isBest?'<span class="tag">Cheapest</span>':''):'';
+    if(isBest&&!best)best={r,p};
+  }
+  $('flex-sum').textContent=rows.length+' date options · '+vals.length+' priced so far. Prices are what your group typed in, so check they\'re still available before booking.';
+  $('flex-best').innerHTML=best?'<div class="best-box"><div><small>Cheapest found so far</small><b>'+esc(wday(best.r.dataset.ci))+' – '+esc(wday(best.r.dataset.co))+'</b>'+esc(money(best.p.price))+' total · '+esc(money(best.p.price/best.r.dataset.n))+' a night'+(best.p.site?' on '+esc(best.p.site):'')+'</div><button type="button" data-use-best="'+best.r.dataset.k+'">Use these dates</button></div>':'';
+}
+function useDates(ci,co){$('checkin').value=ci;$('checkout').value=co;$('flex').checked=false;render();$('sites').scrollIntoView({behavior:'smooth',block:'start'})}
+$('opts').addEventListener('change',e=>{
+  const r=e.target.closest('.opt');if(!r)return;
+  const price=r.querySelector('[data-price]').value.trim(),site=r.querySelector('[data-site]').value;
+  const k=r.dataset.k;
+  if(price===''||+price<=0){delete prices[k];updatePrices();dropPrice(k).catch(()=>status('Could not clear that price.'));return}
+  const rec={checkin:r.dataset.ci,nights:+r.dataset.n,price:Math.round(+price),site,at:Date.now()};
+  prices={...prices,[k]:rec};updatePrices();
+  savePrice(k,rec).catch(()=>status('That price could not be saved for the group.'));
+});
+$('opts').addEventListener('click',e=>{const b=e.target.closest('[data-use]');if(b){const r=b.closest('.opt');useDates(r.dataset.ci,r.dataset.co)}});
+$('flex-best').addEventListener('click',e=>{const b=e.target.closest('[data-use-best]');if(b){const r=document.querySelector('#opts .opt[data-k="'+b.dataset.useBest+'"]');if(r)useDates(r.dataset.ci,r.dataset.co)}});
+$('flex').addEventListener('change',()=>{const t=trip();if(t.flex&&!t.fstart){const today=ymd(new Date());let a=t.checkin?shift(t.checkin,-7):today;if(parse(a)<parse(today))a=today;$('fstart').value=a;$('fend').value=t.checkout?shift(t.checkout,7):shift(a,21);$('fnights').value=nights(t)||4;render()}});
 
 /* start values */
 const saved=store.get(KEY);
@@ -294,11 +404,14 @@ if(!$('checkout').value)$('checkout').value=addDays(35);
 $('trip').addEventListener('input',render);
 $('trip').addEventListener('submit',e=>e.preventDefault());
 $('checkin').addEventListener('change',()=>{const t=trip();if(t.checkin&&(!t.checkout||nights(t)===0)){const d=new Date(parse(t.checkin)+864e5*3);$('checkout').value=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());render()}});
-$('reset').addEventListener('click',()=>{F.forEach(k=>$(k).value='');$('adults').value=2;$('kids').value=0;$('rooms').value=1;$('king').checked=false;$('pets').checked=false;$('checkin').value=addDays(30);$('checkout').value=addDays(35);render()});
+$('reset').addEventListener('click',()=>{F.forEach(k=>$(k).value='');$('adults').value=2;$('kids').value=0;$('rooms').value=1;$('king').checked=false;$('pets').checked=false;$('flex').checked=false;$('fday').value='any';$('fsite').value='3';$('checkin').value=addDays(30);$('checkout').value=addDays(35);render()});
 
 /* ---------- shared shortlist (Vercel API + Upstash Redis, falls back to this device) ---------- */
 let items=[],votes={},groupTrip=null,shared=false;
 const status=m=>{$('status').textContent=m||''};
+const PKEY='stayfinder-prices-v1';
+function savePrice(k,rec){if(shared)return api('prices',{method:'POST',body:{id:k,...rec}});store.set(PKEY,prices);return Promise.resolve()}
+function dropPrice(k){if(shared)return api('prices?id='+encodeURIComponent(k),{method:'DELETE'});store.set(PKEY,prices);return Promise.resolve()}
 const LKEY='stayfinder-list-v1',VKEY='stayfinder-votes-v1',IDKEY='stayfinder-me-v1',NKEY='stayfinder-name-v1';
 let me=store.get(IDKEY);if(!me){me='u'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);store.set(IDKEY,me)}
 $('me-name').value=store.get(NKEY)||'';
@@ -376,17 +489,17 @@ function showBanner(){
 $('trip').addEventListener('input',showBanner);
 
 function localMode(msg){
-  shared=false;items=store.get(LKEY)||[];votes=store.get(VKEY)||{};
+  shared=false;items=store.get(LKEY)||[];votes=store.get(VKEY)||{};prices=store.get(PKEY)||{};updatePrices();
   status(msg||'Shortlist is saved on this device only.');
   renderItems();
 }
 
 async function refresh(){
   try{
-    const [l,v,tr]=await Promise.all([api('listings'),api('votes'),api('trip')]);
+    const [l,v,tr,pr]=await Promise.all([api('listings'),api('votes'),api('trip'),api('prices')]);
     shared=true;
     const editing=document.activeElement&&$('items').contains(document.activeElement);
-    items=l.items||[];votes=v.votes||{};groupTrip=tr.trip||null;
+    items=l.items||[];votes=v.votes||{};groupTrip=tr.trip||null;prices=pr.prices||{};updatePrices();
     if(!editing)renderItems();
     showBanner();
     if($('status').textContent.startsWith('Shortlist is saved'))status('');
